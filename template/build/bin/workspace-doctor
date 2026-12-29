@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# Checks that a running workspace really has the setup the README describes.
+set -uo pipefail
+fails=0
+check() { if eval "$2" >/dev/null 2>&1; then echo "ok    $1"; else echo "FAIL  $1"; fails=$((fails+1)); fi; }
+
+cache="$(uv cache dir)"; pythons="$(uv python dir)"; projects="$HOME/projects"
+mkdir -p "$cache" "$pythons" "$projects"
+probe="$projects/.doctor-$$"; src="$cache/.doctor-$$"
+scratch="$(mktemp -d "$projects/.doctor-venv-XXXX")"
+trap 'rm -rf "$probe" "$src" "$scratch"' EXIT
+
+check "home is a persistent mount"                    "mountpoint -q $HOME"
+check "cache and projects can share hardlinks"        "touch $src && ln $src $probe"
+check "managed Python lives in home"                  "[[ $pythons == $HOME/* ]]"
+check "a new venv uses that Python"                   "uv venv -q --python 3.13 $scratch/.venv && [[ \$(readlink -f $scratch/.venv/bin/python) == $pythons/* ]]"
+check "Codex may write to uv's cache"                 "grep -q '$cache' $HOME/.codex/config.toml"
+check "ty skips notebooks by default"                 "grep -q ipynb $HOME/.config/ty/ty.toml"
+check "hardware is declared (${WORKSPACE_HARDWARE:-unset})" "[[ ${WORKSPACE_HARDWARE:-} =~ ^(cpu|gpu)$ ]]"
+check "cache is within budget"                        "[ \$(du -sm $cache | cut -f1) -le ${UV_CACHE_BUDGET_MB:-10240} ]"
+if [ "${WORKSPACE_HARDWARE:-}" = gpu ]; then check "nvidia-smi works" "nvidia-smi"; fi
+
+limit="$(cat /sys/fs/cgroup/memory.max 2>/dev/null || echo unknown)"
+[[ "$limit" =~ ^[0-9]+$ ]] && limit="$((limit / 1024 / 1024)) MB"
+echo "info  memory limit: $limit"
+
+if [ "$fails" -eq 0 ]; then echo "all checks passed"; else echo "$fails check(s) failed"; exit 1; fi

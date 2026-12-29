@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Keep uv's cache under a budget. Usage: uv-cache-budget [MB]
+# Default budget: $UV_CACHE_BUDGET_MB, or 10240 (10 GB).
+#
+# Step 1: `uv cache prune` (drops only what uv considers unused).
+# Step 2: if that wasn't enough, `uv cache clean` (drops everything).
+# Existing venvs keep working: their files are hardlinks or copies.
+set -euo pipefail
+
+budget="${1:-${UV_CACHE_BUDGET_MB:-10240}}"
+cache="$(uv cache dir)"
+# Don't wait behind a running uv. The next scheduled run will catch up.
+export UV_LOCK_TIMEOUT="${UV_LOCK_TIMEOUT:-30}"
+
+size() { du -sm "$cache" 2>/dev/null | cut -f1; }
+
+[ -d "$cache" ] || { echo "no cache yet at $cache"; exit 0; }
+
+now="$(size)"
+echo "cache: ${now} MB, budget: ${budget} MB"
+[ "$now" -gt "$budget" ] || exit 0
+
+uv cache prune --quiet
+now="$(size)"
+echo "after prune: ${now} MB"
+[ "$now" -gt "$budget" ] || exit 0
+
+uv cache clean --quiet
+echo "after clean: $(size) MB"

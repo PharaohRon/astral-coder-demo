@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# `uv sync` with the extra that matches this workspace's hardware.
+# WORKSPACE_HARDWARE (cpu|gpu) is set by the Coder template. Without it, look for nvidia-smi.
+# Extra arguments go to uv, for example: sync-torch --dry-run
+set -euo pipefail
+
+hw="${WORKSPACE_HARDWARE:-}"
+if [ -z "$hw" ]; then
+  if command -v nvidia-smi >/dev/null 2>&1 && nvidia-smi >/dev/null 2>&1; then hw=gpu; else hw=cpu; fi
+fi
+case "$hw" in cpu|gpu) ;; *) echo "WORKSPACE_HARDWARE must be cpu or gpu, got: $hw" >&2; exit 2 ;; esac
+
+echo "hardware: $hw -> uv sync --extra $hw $*"
+exec uv sync --extra "$hw" "$@"

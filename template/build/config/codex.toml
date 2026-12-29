@@ -1,0 +1,14 @@
+# Keep Codex's sandbox ON, but let it write to uv's cache.
+# See https://github.com/astral-sh/uv/issues/16820
+default_permissions = "uv"
+
+[permissions.uv]
+description = "Workspace access, plus uv's cache"
+extends = ":workspace"
+
+[permissions.uv.filesystem]
+"/home/coder/.cache/uv" = "write"
+
+# Installing packages that aren't cached yet also needs network access:
+# [permissions.uv.network]
+# enabled = true
