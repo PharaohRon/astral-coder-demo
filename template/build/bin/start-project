@@ -13,13 +13,13 @@ ref=()
 [ -z "${PROJECT_REPO_REF:-}" ] || ref=(--branch "$PROJECT_REPO_REF")
 echo "cloning $url"
 git -c advice.detachedHead=false clone --quiet "${ref[@]}" -- "$url" "$dir"
-cd "$dir"
+cd "$dir/${PROJECT_REPO_SUBDIR:-}"
 
 if [ ! -f uv.lock ]; then
-  echo "no uv.lock at the top of this repo, so no packages were installed"
+  echo "no uv.lock in this folder, so no packages were installed"
 elif grep -Eq '^cpu *=' pyproject.toml && grep -Eq '^gpu *=' pyproject.toml; then
   sync-torch --locked --quiet
 else
   uv sync --locked --quiet
 fi
-echo "ready: $dir"
+echo "ready: $PWD"

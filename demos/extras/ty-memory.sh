@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 source "$(dirname "$0")/../lib/common.sh"
-title "Extra: ty on a repo with gigabytes of notebooks" "https://github.com/astral-sh/ty/issues/4571"
+title "Extra (ty): ty on a repo with gigabytes of notebooks" "https://github.com/astral-sh/ty/issues/4571"
 
 here="$(cd "$(dirname "$0")" && pwd)"
 skip=(-v "$here/skip-notebooks.toml:/home/coder/.config/ty/ty.toml:ro")

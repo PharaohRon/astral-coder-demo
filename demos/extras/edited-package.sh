@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 source "$(dirname "$0")/../lib/common.sh"
-title "Extra: One edited file can't break your other projects" "https://github.com/astral-sh/uv/issues/22979"
+title "Extra (uv): One edited file can't break your other projects" "https://github.com/astral-sh/uv/issues/22979"
 
 make='uv init -q --bare --python 3.13 $p && (cd $p && uv add -q requests)'
 edit='f=$(find alpha/.venv -path "*/requests/__init__.py"); echo "raise RuntimeError(\"debug edit left behind\")" >> $f'

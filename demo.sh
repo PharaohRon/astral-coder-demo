@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# ./demo.sh          run the four demos
+# ./demo.sh          run the three main demos
 # ./demo.sh 1 2      run only demos 1 and 2
-# ./demo.sh extras   run the three less common ones
+# ./demo.sh extras   run five more: four about uv, one about ty
 # ./demo.sh clean    remove the demo image and any leftover volumes
 set -uo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"

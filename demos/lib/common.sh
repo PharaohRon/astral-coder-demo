@@ -37,9 +37,5 @@ cleanup() { [ ${#VOLUMES[@]} -eq 0 ] || docker volume rm -f "${VOLUMES[@]}" >/de
 trap cleanup EXIT
 finish() { exit "$FAILED"; }
 
-# A real project with a real test suite. Flask uses uv and has 490 tests.
-FLASK_TAG=3.1.3
-clone_flask() { # clone_flask VOLUME MOUNT_POINT
-  docker run --rm -v "$1:$2" -w "$2" "${@:3}" "$WS_IMAGE" \
-    git -c advice.detachedHead=false clone -q --depth 1 -b "$FLASK_TAG" https://github.com/pallets/flask.git 2>/dev/null
-}
+DEMOS="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+step() { printf '\n  %s %s\n' "${B}[$1]${N}" "$2"; }

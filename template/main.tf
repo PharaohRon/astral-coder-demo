@@ -39,6 +39,16 @@ data "coder_parameter" "repo_url" {
   order        = 0
 }
 
+data "coder_parameter" "repo_subdir" {
+  name         = "repo_subdir"
+  display_name = "Folder inside the repo"
+  description  = "Where pyproject.toml and uv.lock are. Leave empty if they're at the top."
+  type         = "string"
+  default      = ""
+  mutable      = true
+  order        = 1
+}
+
 data "coder_parameter" "hardware" {
   name         = "hardware"
   display_name = "Hardware"
@@ -47,7 +57,7 @@ data "coder_parameter" "hardware" {
   form_type    = "radio"
   default      = "cpu"
   mutable      = true
-  order        = 1
+  order        = 2
 
   option {
     name  = "CPU"
@@ -67,7 +77,7 @@ data "coder_parameter" "memory_gb" {
   form_type    = "slider"
   default      = 4
   mutable      = true
-  order        = 2
+  order        = 3
 
   validation {
     min = 2
@@ -82,7 +92,7 @@ data "coder_parameter" "cache_budget_gb" {
   type         = "number"
   default      = 10
   mutable      = true
-  order        = 3
+  order        = 4
 
   validation {
     min = 1
@@ -107,9 +117,10 @@ resource "coder_agent" "main" {
   dir  = "/home/coder/projects"
 
   env = {
-    PROJECT_REPO_URL   = data.coder_parameter.repo_url.value
-    WORKSPACE_HARDWARE = data.coder_parameter.hardware.value
-    UV_CACHE_BUDGET_MB = tostring(tonumber(data.coder_parameter.cache_budget_gb.value) * 1024)
+    PROJECT_REPO_URL    = data.coder_parameter.repo_url.value
+    PROJECT_REPO_SUBDIR = data.coder_parameter.repo_subdir.value
+    WORKSPACE_HARDWARE  = data.coder_parameter.hardware.value
+    UV_CACHE_BUDGET_MB  = tostring(tonumber(data.coder_parameter.cache_budget_gb.value) * 1024)
   }
 
   metadata {
@@ -137,12 +148,22 @@ resource "coder_script" "cache_budget" {
   script       = "/usr/local/bin/uv-cache-budget"
 }
 
+# A button on the workspace page: Ruff, then ty, then the tests.
+resource "coder_app" "checks" {
+  agent_id     = coder_agent.main.id
+  slug         = "checks"
+  display_name = "Run Ruff, ty and tests"
+  icon         = "/icon/python.svg"
+  command      = "sh -c 'check-project; exec bash'"
+}
+
 module "code-server" {
-  count    = data.coder_workspace.me.start_count
-  source   = "registry.coder.com/coder/code-server/coder"
-  version  = "~> 1.0"
-  agent_id = coder_agent.main.id
-  folder   = "/home/coder/projects"
+  count      = data.coder_workspace.me.start_count
+  source     = "registry.coder.com/coder/code-server/coder"
+  version    = "~> 1.0"
+  agent_id   = coder_agent.main.id
+  folder     = "/home/coder/projects"
+  extensions = ["charliermarsh.ruff", "astral-sh.ty"]
 }
 
 # ---------- Infrastructure ----------
@@ -198,3 +219,4 @@ resource "docker_container" "workspace" {
     volume_name    = docker_volume.home.name
   }
 }
+

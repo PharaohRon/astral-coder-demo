@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-source "$(dirname "$0")/lib/common.sh"
-title "4. Stop uv's cache from filling a shared machine" "https://github.com/astral-sh/uv/issues/5731"
+source "$(dirname "$0")/../lib/common.sh"
+title "Extra (uv and Ruff): Stop uv's cache from filling a shared machine" "https://github.com/astral-sh/uv/issues/5731"
 echo "    For whoever looks after shared dev servers or CI runners"
 
 new_volume HOME_VOL

@@ -1,9 +1,11 @@
-# Workspace image for the uv / ty demo. Used by the Coder template and by demos/*.sh.
+# Workspace image with uv, Ruff and ty. Used by the Coder template and by demos/*.sh.
 # Pinned on purpose: the demos show how these exact versions behave.
 ARG UV_VERSION=0.14.0
+ARG RUFF_VERSION=0.17.8
 ARG TY_VERSION=1.5.0
 
 FROM ghcr.io/astral-sh/uv:${UV_VERSION} AS uv
+FROM ghcr.io/astral-sh/ruff:${RUFF_VERSION} AS ruff
 FROM ghcr.io/astral-sh/ty:${TY_VERSION} AS ty
 
 FROM debian:trixie-slim
@@ -15,6 +17,7 @@ RUN apt-get update \
  && rm -rf /var/lib/apt/lists/*
 
 COPY --from=uv /uv /uvx /usr/local/bin/
+COPY --from=ruff /ruff /usr/local/bin/
 COPY --from=ty /ty /usr/local/bin/
 
 # Codex CLI, only used for `codex sandbox` (no login or API key needed).
@@ -29,7 +32,7 @@ RUN useradd --create-home --shell /bin/bash --uid 1000 coder \
 COPY bin/ /usr/local/bin/
 # Not stored as dotfiles here because `coder templates push` skips hidden files.
 COPY --chown=coder:coder config/codex.toml /home/coder/.codex/config.toml
-RUN chmod 0755 /usr/local/bin/uv-cache-budget /usr/local/bin/sync-torch /usr/local/bin/workspace-doctor /usr/local/bin/start-project
+RUN chmod 0755 /usr/local/bin/uv-cache-budget /usr/local/bin/sync-torch /usr/local/bin/check-project /usr/local/bin/workspace-doctor /usr/local/bin/start-project
 
 # The whole idea in three lines: cache, managed Pythons and projects all live
 # under /home/coder, which the template mounts as ONE persistent volume.

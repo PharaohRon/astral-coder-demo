@@ -1,0 +1,74 @@
+diff --git a/src/shop/app.py b/src/shop/app.py
+index 900004d..25f6d4b 100644
+--- a/src/shop/app.py
++++ b/src/shop/app.py
+@@ -1,6 +1,6 @@
+ from flask import Flask, request
+ 
+-from shop.orders import Item, build_receipt, order_total
++from shop.orders import Item, UnknownDiscount, build_receipt, order_total
+ 
+ app = Flask(__name__)
+ 
+@@ -9,5 +9,8 @@ app = Flask(__name__)
+ def create_order():
+     data = request.get_json()
+     items = [Item(**item) for item in data["items"]]
+-    total = order_total(items, data.get("code"))
++    try:
++        total = order_total(items, data.get("code"))
++    except UnknownDiscount:
++        return {"error": "Unknown discount code"}, 400
+     return {"total_cents": total, "receipt": build_receipt(items, total)}
+diff --git a/src/shop/orders.py b/src/shop/orders.py
+index 07038ea..0d14761 100644
+--- a/src/shop/orders.py
++++ b/src/shop/orders.py
+@@ -3,6 +3,10 @@ from dataclasses import dataclass
+ from shop.discounts import find_discount
+ 
+ 
++class UnknownDiscount(ValueError):
++    """The customer entered a discount code that doesn't exist."""
++
++
+ @dataclass(frozen=True)
+ class Item:
+     name: str
+@@ -14,11 +18,12 @@ def order_total(items: list[Item], code: str | None = None) -> int:
+     total = sum(item.price_cents * item.quantity for item in items)
+     if code:
+         discount = find_discount(code)
++        if discount is None:
++            raise UnknownDiscount(code)
+         total -= total * discount.percent // 100
+     return total
+ 
+ 
+-def build_receipt(items: list[Item], total: int, lines: list[str] = []) -> list[str]:
+-    for item in items:
+-        lines.append(f"{item.quantity} x {item.name}")
++def build_receipt(items: list[Item], total: int) -> list[str]:
++    lines = [f"{item.quantity} x {item.name}" for item in items]
+     return lines + [f"Total: ${total / 100:.2f}"]
+diff --git a/tests/test_orders.py b/tests/test_orders.py
+index e4af264..2e89375 100644
+--- a/tests/test_orders.py
++++ b/tests/test_orders.py
+@@ -22,3 +22,16 @@ def test_create_order():
+         "total_cents": 1080,
+         "receipt": ["1 x mug", "Total: $10.80"],
+     }
++
++
++def test_receipts_are_separate():
++    client = app.test_client()
++    for name in ("mug", "hat"):
++        order = {"items": [{"name": name, "price_cents": 1200}]}
++        response = client.post("/orders", json=order)
++        assert response.get_json()["receipt"] == [f"1 x {name}", "Total: $12.00"]
++
++
++def test_unknown_discount():
++    order = {"items": [{"name": "mug", "price_cents": 1200}], "code": "SAVE1O"}
++    assert app.test_client().post("/orders", json=order).status_code == 400

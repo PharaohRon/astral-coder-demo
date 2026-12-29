@@ -1,0 +1,21 @@
+[project]
+name = "shop"
+version = "0.1.0"
+description = "A small order service, used by the demos"
+requires-python = ">=3.13"
+dependencies = ["flask>=3.1"]
+
+# Ruff and ty are locked in uv.lock like any other package, so every engineer,
+# coding agent and CI job runs the same versions.
+[dependency-groups]
+dev = ["pytest>=9", "ruff>=0.15", "ty>=1.5"]
+
+[build-system]
+requires = ["uv_build>=0.14.0,<0.15"]
+build-backend = "uv_build"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

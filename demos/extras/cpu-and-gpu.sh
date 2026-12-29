@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-source "$(dirname "$0")/lib/common.sh"
-title "3. One ML project: write it on a CPU, train it on a GPU" "https://github.com/astral-sh/uv/issues/12994"
+source "$(dirname "$0")/../lib/common.sh"
+title "Extra (uv): One ML project: write it on a CPU, train it on a GPU" "https://github.com/astral-sh/uv/issues/12994"
 
-src="$(cd "$(dirname "$0")/ml-project" && pwd)"
+src="$(cd "$(dirname "$0")/../ml-project" && pwd)"
 new_volume HOME_VOL
 workspace "$HOME_VOL" -v "$src:/src:ro" -- sh -c 'mkdir ml && cp /src/pyproject.toml /src/uv.lock /src/train.py ml/'
 
