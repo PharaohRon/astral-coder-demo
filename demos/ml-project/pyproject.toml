@@ -1,5 +1,5 @@
 [project]
-name = "torch-hw"
+name = "ml-project"
 version = "0.1.0"
 description = "One lockfile, two PyTorch builds"
 requires-python = ">=3.12"

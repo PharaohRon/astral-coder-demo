@@ -1,0 +1,4 @@
+# Copy to ~/.config/ty/ty.toml, or put it in ty.toml at the root of a repo.
+# Trade-off: ty won't report problems in notebooks.
+[src]
+exclude = ["**/*.ipynb"]

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-source "$(dirname "$0")/lib/common.sh"
-title "3. Hardlinks work, so installs don't use double the disk" "https://github.com/astral-sh/uv/issues/17962"
+source "$(dirname "$0")/../lib/common.sh"
+title "Extra: Hardlinks work, so installs don't use double the disk" "https://github.com/astral-sh/uv/issues/17962"
 
 show='f=$(find .venv -path "*/numpy/version.py"); echo "links=$(stat -c %h "$f")"; echo "disk used by cache + venv: $(du -smc "$UV_CACHE_DIR" .venv | tail -1 | cut -f1) MB"'
 

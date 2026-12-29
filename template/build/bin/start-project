@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Runs when the workspace starts. Clones PROJECT_REPO_URL into ~/projects and
+# installs its dependencies. If the folder already exists, it is left alone.
+set -euo pipefail
+
+url="${PROJECT_REPO_URL:-}"
+[ -n "$url" ] || { echo "no repo chosen, nothing to set up"; exit 0; }
+
+dir="$HOME/projects/$(basename "$url" .git)"
+[ ! -d "$dir" ] || { echo "$dir already exists, leaving it alone"; exit 0; }
+
+ref=()
+[ -z "${PROJECT_REPO_REF:-}" ] || ref=(--branch "$PROJECT_REPO_REF")
+echo "cloning $url"
+git -c advice.detachedHead=false clone --quiet "${ref[@]}" -- "$url" "$dir"
+cd "$dir"
+
+if [ ! -f uv.lock ]; then
+  echo "no uv.lock at the top of this repo, so no packages were installed"
+elif grep -Eq '^cpu *=' pyproject.toml && grep -Eq '^gpu *=' pyproject.toml; then
+  sync-torch --locked --quiet
+else
+  uv sync --locked --quiet
+fi
+echo "ready: $dir"

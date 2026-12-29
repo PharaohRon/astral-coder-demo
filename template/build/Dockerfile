@@ -29,8 +29,7 @@ RUN useradd --create-home --shell /bin/bash --uid 1000 coder \
 COPY bin/ /usr/local/bin/
 # Not stored as dotfiles here because `coder templates push` skips hidden files.
 COPY --chown=coder:coder config/codex.toml /home/coder/.codex/config.toml
-COPY --chown=coder:coder config/ty.toml /home/coder/.config/ty/ty.toml
-RUN chmod 0755 /usr/local/bin/uv-cache-budget /usr/local/bin/sync-torch /usr/local/bin/workspace-doctor
+RUN chmod 0755 /usr/local/bin/uv-cache-budget /usr/local/bin/sync-torch /usr/local/bin/workspace-doctor /usr/local/bin/start-project
 
 # The whole idea in three lines: cache, managed Pythons and projects all live
 # under /home/coder, which the template mounts as ONE persistent volume.

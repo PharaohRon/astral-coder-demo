@@ -1,5 +1,0 @@
-# User-level default: skip notebooks when ty walks a repo.
-# See https://github.com/astral-sh/ty/issues/4571
-# Trade-off: ty won't report problems in notebooks. Delete this file to undo it.
-[src]
-exclude = ["**/*.ipynb"]

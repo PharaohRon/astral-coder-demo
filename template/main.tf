@@ -29,6 +29,16 @@ variable "allow_nested_sandbox" {
 
 # ---------- What the person picks when they create a workspace ----------
 
+data "coder_parameter" "repo_url" {
+  name         = "repo_url"
+  display_name = "Git repo"
+  description  = "Cloned and installed with uv when the workspace is first created. Leave empty to start with nothing."
+  type         = "string"
+  default      = ""
+  mutable      = true
+  order        = 0
+}
+
 data "coder_parameter" "hardware" {
   name         = "hardware"
   display_name = "Hardware"
@@ -82,12 +92,22 @@ data "coder_parameter" "cache_budget_gb" {
 
 # ---------- Agent ----------
 
+resource "coder_script" "start_project" {
+  agent_id           = coder_agent.main.id
+  display_name       = "Set up the project"
+  icon               = "/icon/git.svg"
+  run_on_start       = true
+  start_blocks_login = true
+  script             = "/usr/local/bin/start-project"
+}
+
 resource "coder_agent" "main" {
   arch = data.coder_provisioner.me.arch
   os   = "linux"
   dir  = "/home/coder/projects"
 
   env = {
+    PROJECT_REPO_URL   = data.coder_parameter.repo_url.value
     WORKSPACE_HARDWARE = data.coder_parameter.hardware.value
     UV_CACHE_BUDGET_MB = tostring(tonumber(data.coder_parameter.cache_budget_gb.value) * 1024)
   }

@@ -2,16 +2,16 @@ version = 1
 revision = 5
 requires-python = ">=3.12"
 resolution-markers = [
-    "sys_platform == 'linux' and extra != 'extra-8-torch-hw-cpu' and extra == 'extra-8-torch-hw-gpu'",
-    "platform_machine == 'AMD64' and sys_platform == 'win32' and extra != 'extra-8-torch-hw-cpu' and extra == 'extra-8-torch-hw-gpu'",
-    "(platform_machine != 'AMD64' and sys_platform == 'win32' and extra != 'extra-8-torch-hw-cpu' and extra == 'extra-8-torch-hw-gpu') or (sys_platform != 'linux' and sys_platform != 'win32' and extra != 'extra-8-torch-hw-cpu' and extra == 'extra-8-torch-hw-gpu')",
-    "sys_platform != 'darwin' and extra == 'extra-8-torch-hw-cpu' and extra != 'extra-8-torch-hw-gpu'",
-    "sys_platform == 'darwin' and extra == 'extra-8-torch-hw-cpu' and extra != 'extra-8-torch-hw-gpu'",
-    "extra != 'extra-8-torch-hw-cpu' and extra != 'extra-8-torch-hw-gpu'",
+    "sys_platform == 'linux' and extra != 'extra-10-ml-project-cpu' and extra == 'extra-10-ml-project-gpu'",
+    "platform_machine == 'AMD64' and sys_platform == 'win32' and extra != 'extra-10-ml-project-cpu' and extra == 'extra-10-ml-project-gpu'",
+    "(platform_machine != 'AMD64' and sys_platform == 'win32' and extra != 'extra-10-ml-project-cpu' and extra == 'extra-10-ml-project-gpu') or (sys_platform != 'linux' and sys_platform != 'win32' and extra != 'extra-10-ml-project-cpu' and extra == 'extra-10-ml-project-gpu')",
+    "sys_platform != 'darwin' and extra == 'extra-10-ml-project-cpu' and extra != 'extra-10-ml-project-gpu'",
+    "sys_platform == 'darwin' and extra == 'extra-10-ml-project-cpu' and extra != 'extra-10-ml-project-gpu'",
+    "extra != 'extra-10-ml-project-cpu' and extra != 'extra-10-ml-project-gpu'",
 ]
 conflicts = [[
-    { package = "torch-hw", extra = "cpu" },
-    { package = "torch-hw", extra = "gpu" },
+    { package = "ml-project", extra = "cpu" },
+    { package = "ml-project", extra = "gpu" },
 ]]
 
 [[package]]
@@ -249,6 +249,27 @@ wheels = [
 ]
 
 [[package]]
+name = "ml-project"
+version = "0.1.0"
+source = { virtual = "." }
+
+[package.optional-dependencies]
+cpu = [
+    { name = "torch", version = "2.16.0", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform == 'darwin' and extra == 'extra-10-ml-project-cpu') or (extra == 'extra-10-ml-project-cpu' and extra == 'extra-10-ml-project-gpu')" },
+    { name = "torch", version = "2.16.0+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform != 'darwin' and extra == 'extra-10-ml-project-cpu') or (extra == 'extra-10-ml-project-cpu' and extra == 'extra-10-ml-project-gpu')" },
+]
+gpu = [
+    { name = "torch", version = "2.16.0+cu132", source = { registry = "https://download.pytorch.org/whl/cu132" } },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "torch", marker = "extra == 'cpu'", index = "https://download.pytorch.org/whl/cpu", conflict = { package = "ml-project", extra = "cpu" } },
+    { name = "torch", marker = "extra == 'gpu'", index = "https://download.pytorch.org/whl/cu132", conflict = { package = "ml-project", extra = "gpu" } },
+]
+provides-extras = ["cpu", "gpu"]
+
+[[package]]
 name = "mpmath"
 version = "1.3.0"
 source = { registry = "https://pypi.org/simple" }
@@ -343,8 +364,8 @@ name = "nvidia-cudnn-cu13"
 version = "9.28.1.4"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "nvidia-cublas", version = "13.4.1.3", source = { registry = "https://pypi.org/simple" }, marker = "(platform_machine == 'AMD64' and sys_platform == 'win32' and extra == 'extra-8-torch-hw-gpu') or (extra == 'extra-8-torch-hw-cpu' and extra == 'extra-8-torch-hw-gpu')" },
-    { name = "nvidia-cublas", version = "13.4.3.11", source = { registry = "https://pypi.org/simple" }, marker = "(sys_platform == 'linux' or extra == 'extra-8-torch-hw-cpu') and extra == 'extra-8-torch-hw-gpu'" },
+    { name = "nvidia-cublas", version = "13.4.1.3", source = { registry = "https://pypi.org/simple" }, marker = "(platform_machine == 'AMD64' and sys_platform == 'win32' and extra == 'extra-10-ml-project-gpu') or (extra == 'extra-10-ml-project-cpu' and extra == 'extra-10-ml-project-gpu')" },
+    { name = "nvidia-cublas", version = "13.4.3.11", source = { registry = "https://pypi.org/simple" }, marker = "(sys_platform == 'linux' or extra == 'extra-10-ml-project-cpu') and extra == 'extra-10-ml-project-gpu'" },
 ]
 wheels = [
     { url = "https://files.pythonhosted.org/packages/08/b2/e50ec98e7d746d194aafab84dfb5a49b29ba1934441ddc613833ea0bdac7/nvidia_cudnn_cu13-9.28.1.4-py3-none-manylinux_2_27_aarch64.whl", hash = "sha256:759b6a4919951ed8ec603dec97b96f6a6396c8269b95b3d345526e2471fb433d", size = 597008823, upload-time = "2026-11-06T21:49:26.555Z" },
@@ -390,8 +411,8 @@ name = "nvidia-cusolver"
 version = "12.2.0.11"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "nvidia-cublas", version = "13.4.1.3", source = { registry = "https://pypi.org/simple" }, marker = "(platform_machine == 'AMD64' and sys_platform == 'win32' and extra == 'extra-8-torch-hw-gpu') or (extra == 'extra-8-torch-hw-cpu' and extra == 'extra-8-torch-hw-gpu')" },
-    { name = "nvidia-cublas", version = "13.4.3.11", source = { registry = "https://pypi.org/simple" }, marker = "(sys_platform == 'linux' or extra == 'extra-8-torch-hw-cpu') and extra == 'extra-8-torch-hw-gpu'" },
+    { name = "nvidia-cublas", version = "13.4.1.3", source = { registry = "https://pypi.org/simple" }, marker = "(platform_machine == 'AMD64' and sys_platform == 'win32' and extra == 'extra-10-ml-project-gpu') or (extra == 'extra-10-ml-project-cpu' and extra == 'extra-10-ml-project-gpu')" },
+    { name = "nvidia-cublas", version = "13.4.3.11", source = { registry = "https://pypi.org/simple" }, marker = "(sys_platform == 'linux' or extra == 'extra-10-ml-project-cpu') and extra == 'extra-10-ml-project-gpu'" },
     { name = "nvidia-cusparse", marker = "(platform_machine == 'AMD64' and sys_platform == 'win32') or sys_platform == 'linux'" },
     { name = "nvidia-nvjitlink", marker = "(platform_machine == 'AMD64' and sys_platform == 'win32') or sys_platform == 'linux'" },
 ]
@@ -567,8 +588,8 @@ resolution-markers = [
 dependencies = [
     { name = "cuda-bindings", marker = "python_full_version < '3.15' and sys_platform == 'linux'" },
     { name = "cuda-pathfinder", marker = "platform_machine == 'AMD64' and sys_platform == 'win32'" },
-    { name = "cuda-toolkit", extra = ["cublas", "curand", "cusolver"], marker = "(platform_machine == 'AMD64' and sys_platform == 'win32' and extra == 'extra-8-torch-hw-gpu') or (extra == 'extra-8-torch-hw-cpu' and extra == 'extra-8-torch-hw-gpu')" },
-    { name = "cuda-toolkit", extra = ["cudart", "cufft", "cufile", "cupti", "cusparse", "nvjitlink", "nvrtc", "nvtx"], marker = "platform_machine == 'AMD64' and sys_platform == 'win32' and extra == 'extra-8-torch-hw-gpu' or (sys_platform == 'linux' or extra == 'extra-8-torch-hw-cpu') and extra == 'extra-8-torch-hw-gpu'" },
+    { name = "cuda-toolkit", extra = ["cublas", "curand", "cusolver"], marker = "(platform_machine == 'AMD64' and sys_platform == 'win32' and extra == 'extra-10-ml-project-gpu') or (extra == 'extra-10-ml-project-cpu' and extra == 'extra-10-ml-project-gpu')" },
+    { name = "cuda-toolkit", extra = ["cudart", "cufft", "cufile", "cupti", "cusparse", "nvjitlink", "nvrtc", "nvtx"], marker = "platform_machine == 'AMD64' and sys_platform == 'win32' and extra == 'extra-10-ml-project-gpu' or (sys_platform == 'linux' or extra == 'extra-10-ml-project-cpu') and extra == 'extra-10-ml-project-gpu'" },
     { name = "filelock" },
     { name = "fsspec" },
     { name = "jinja2" },
@@ -604,27 +625,6 @@ wheels = [
     { url = "https://download-r2.pytorch.org/whl/cu132/torch-2.16.0%2Bcu132-cp315-cp315t-manylinux_2_28_x86_64.whl", hash = "sha256:f5d69895cab372f9d9f648838d85562614c4569a3ad1049b35db0994421768fc", upload-time = "2026-12-16T14:53:28Z" },
     { url = "https://download-r2.pytorch.org/whl/cu132/torch-2.16.0%2Bcu132-cp315-cp315t-win_amd64.whl", hash = "sha256:d1b34b9442ff7feb3f261d65ca278dfb232d7692b9ca9aa5d473f8d5a2a04e8e", upload-time = "2026-12-16T14:53:52Z" },
 ]
-
-[[package]]
-name = "torch-hw"
-version = "0.1.0"
-source = { virtual = "." }
-
-[package.optional-dependencies]
-cpu = [
-    { name = "torch", version = "2.16.0", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform == 'darwin' and extra == 'extra-8-torch-hw-cpu') or (extra == 'extra-8-torch-hw-cpu' and extra == 'extra-8-torch-hw-gpu')" },
-    { name = "torch", version = "2.16.0+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform != 'darwin' and extra == 'extra-8-torch-hw-cpu') or (extra == 'extra-8-torch-hw-cpu' and extra == 'extra-8-torch-hw-gpu')" },
-]
-gpu = [
-    { name = "torch", version = "2.16.0+cu132", source = { registry = "https://download.pytorch.org/whl/cu132" } },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "torch", marker = "extra == 'cpu'", index = "https://download.pytorch.org/whl/cpu", conflict = { package = "torch-hw", extra = "cpu" } },
-    { name = "torch", marker = "extra == 'gpu'", index = "https://download.pytorch.org/whl/cu132", conflict = { package = "torch-hw", extra = "gpu" } },
-]
-provides-extras = ["cpu", "gpu"]
 
 [[package]]
 name = "triton"
